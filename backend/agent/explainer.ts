@@ -1,18 +1,25 @@
-import { getModel } from "../config/ai";
+import { runPrompt } from "../config/ai";
 
-export async function runExplainer(plan:any, previousPlan:any) {
-  const model = getModel();
-
+export async function runExplainer(plan: any, previousPlan: any) {
   const prompt = `
-Explain why these UI components were selected.
+You are a UI reasoning assistant.
+
+Explain clearly and concisely why these UI components were selected.
 
 Current plan:
 ${JSON.stringify(plan)}
 
 Previous plan:
 ${JSON.stringify(previousPlan)}
+
+Keep explanation short and professional.
 `;
 
-  const result = await model.generateContent(prompt);
-  return result.response.text();
+  const response = await runPrompt(prompt);
+
+  if (!response) {
+    throw new Error("Explainer returned empty response");
+  }
+
+  return response.trim();
 }

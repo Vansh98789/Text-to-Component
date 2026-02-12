@@ -1,16 +1,17 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import Groq from "groq-sdk";
 import dotenv from "dotenv";
 
 dotenv.config();
 
-if (!process.env.GEMINI_KEY) {
-  throw new Error("Missing GEMINI_KEY in environment variables");
-}
+const groq = new Groq({
+  apiKey: process.env.GROQ_API_KEY,
+});
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_KEY);
-
-export function getModel() {
-  return genAI.getGenerativeModel({
-    model: "gemini-1.5-pro",
+export async function runPrompt(prompt: any) {
+  const response = await groq.chat.completions.create({
+    model: "llama-3.3-70b-versatile", // Updated model
+    messages: [{ role: "user", content: prompt }],
   });
+  
+  return response.choices[0].message.content || "";
 }
